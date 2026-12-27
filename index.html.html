@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Johnny - La solución del dinero</title>
+  <style>
+    :root {
+      --blue: #0077cc;
+      --blue-dark: #005fa3;
+      --dark-bar: #222a33;
+      --dark-hover: #2f3b47;
+      --dark-active: #5e748a;
+      --bg: #eef1f5;
+      --green: #6cb33f;
+      --danger: #c62828;
+      --border: #d8dde3;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #333; padding-bottom: 30px; }
+
+    /* LOGIN */
+    #loginScreen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: #1b222a; padding: 16px;
+    }
+    .login-box {
+      width: 100%; max-width: 390px; background: #fff; border-radius: 6px; overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .login-head { background: var(--blue); color: #fff; text-align: center; padding: 24px 16px; }
+    .login-head h1 { margin: 0; font-size: 28px; font-weight: 300; }
+    .login-head p { margin: 4px 0 0; font-size: 16px; opacity: 0.95; }
+    .login-body { padding: 20px; }
+    .login-body h2 { margin: 0 0 14px; font-size: 18px; color: #555; }
+    .login-input {
+      width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #ccc;
+      border-radius: 4px; font-size: 15px;
+    }
+    .btn-login {
+      background: var(--blue); color: #fff; border: 0; padding: 10px 20px;
+      border-radius: 4px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .login-foot { background: #e8f1f8; padding: 12px; text-align: center; font-size: 12px; color: #4a6b82; }
+
+    /* APP SHELL */
+    #appScreen { display: none; }
+    header { background: var(--blue); color: #fff; padding: 12px 14px; }
+    .h-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border: 2px solid #fff; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px;
+    }
+    .brand-title { font-size: 20px; font-weight: 300; line-height: 1.1; }
+    .brand-sub { font-size: 12px; opacity: 0.9; }
+    .gear-btn { background: none; border: none; color: #fff; font-size: 21px; cursor: pointer; }
+    .h-links { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .h-link {
+      background: none; border: none; color: #fff; font-size: 14px; text-align: left;
+      padding: 3px 0; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .h-user { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+
+    /* MENU BAR & DRAWER */
+    .menu-bar { background: var(--dark-bar); text-align: center; padding: 8px 0; }
+    .menu-btn { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; line-height: 1; }
+    .drawer { background: var(--dark-bar); display: none; }
+    .drawer.open { display: block; }
+    .nav-item {
+      width: 100%; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: #dbe4ee; padding: 13px 18px; text-align: left; font-size: 15px; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-item:hover { background: var(--dark-hover); }
+    .nav-item.active { background: var(--dark-active); color: #fff; border-left: 4px solid #38b6ff; }
+
+    /* MAIN */
+    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .page-title { font-size: 26px; font-weight: 300; color: #666; margin: 6px 0 14px; display: flex; justify-content: space-between; align-items: center; }
+    .balance-pill { background: #607d8b; color: #fff; font-size: 13px; padding: 6px 10px; border-radius: 4px; font-weight: 700; }
+
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 6px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; margin: 12px 0; }
+    .m-label { font-size: 11px; font-weight: 700; color: #555; }
+    .m-val { font-size: 14px; color: #333; margin-top: 2px; }
+    .btn-green { background: var(--green); color: #fff; border: 0; padding: 8px 14px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+    .btn-blue { background: var(--blue); color: #fff; border: 0; padding: 8px 14px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+    .btn-red { background: var(--danger); color: #fff; border: 0; padding: 6px 10px; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 12px; }
+    .btn-sec { background: #e0e4e8; color: #333; border: 0; padding: 8px 14px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+
+    /* FILTROS Y TABLA PAGOS PENDIENTES */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .f-btn {
+      padding: 7px 12px; border: 1px solid #c5ccd3; background: #f8f9fa;
+      border-radius: 4px; cursor: pointer; font-size: 13px; color: #444;
+    }
+    .f-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .search-input { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 10px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e3e7ec; padding: 9px 6px; text-align: left; vertical-align: middle; }
+    th { background: #f3f5f8; color: #555; font-weight: 700; }
+    .late-tag { color: var(--danger); font-size: 11px; font-weight: 700; display: block; }
+
+    /* FORMS */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; color: #555; font-weight: 600; margin: 8px 0 3px; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+
+    /* MODALS */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      align-items: center; justify-content: center; padding: 14px; z-index: 99;
+    }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 440px; border-radius: 8px; padding: 18px; max-height: 92vh; overflow-y: auto; }
+    .modal h3 { margin: 0 0 10px; color: var(--blue); }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .item-card { border: 1px solid #e0e4e8; border-radius: 6px; padding: 11px; margin-bottom: 9px; background: #fafbfc; }
+
+    /* TICKET 58MM */
+    #printTicket { display: none; }
+    @media print {
+      body > *:not(#printTicket) { display: none !important; }
+      body { background: #fff; padding: 0; }
+      #printTicket { display: block !important; width: 58mm; font-family: monospace; font-size: 12px; margin: 0 auto; color: #000; }
+      .t-c { text-align: center; }
+      .t-l { border-top: 1px dashed #000; margin: 6px 0; }
+      .t-r { display: flex; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA LOGIN -->
+  <section id="loginScreen">
+    <div class="login-box">
+      <div class="login-head">
+        <h1>$ Johnny</h1>
+        <p>La solución del dinero</p>
+      </div>
+      <div class="login-body">
+        <h2>Entrar al sistema</h2>
+        <input class="login-input" type="text" id="loginUser" placeholder="Usuario (johnny)" value="johnny" />
+        <input class="login-input" type="password" id="loginPass" placeholder="Clave (1234)" />
+        <button class="btn-login" onclick="iniciarSesion()">Iniciar sesión</button>
+      </div>
+      <div class="login-foot">
+        <strong>Johnny — La solución del dinero</strong><br>Sistema de Préstamos · Mora Automática Activa
+      </div>
+    </div>
+  </section>
+
+  <!-- APP PRINCIPAL -->
+  <div id="appScreen">
+    <header>
+      <div class="h-top">
+        <div class="brand">
+          <div class="brand-icon">$</div>
+          <div>
+            <div class="brand-title">Johnny</div>
+            <div class="brand-sub">La solución del dinero</div>
+          </div>
+        </div>
+        <button class="gear-btn" onclick="abrirConfig()" title="Configuración">⚙</button>
+      </div>
+      <div class="h-links">
+        <button class="h-link" onclick="abrirCrearPrestamo('cuotas')">💲 Crear préstamo</button>
+        <button class="h-link" onclick="abrirCrearCliente()">👤 Crear Cliente</button>
+      </div>
+      <div class="h-user">
+        <span>👤 <strong id="userDisplay">Johnny</strong></span>
+        <span style="font-size:12px;">Mora auto: <strong id="moraPctDisplay">5%</strong>/día</span>
+      </div>
+    </header>
+
+    <div class="menu-bar">
+      <button class="menu-btn" onclick="toggleDrawer()">☰</button>
+    </div>
+
+    <nav class="drawer" id="drawer">
+      <button class="nav-item active" data-view="inicio" onclick="irA('inicio')">🏠 Inicio</button>
+      <button class="nav-item" data-view="clientes" onclick="irA('clientes')">👥 Clientes</button>
+      <button class="nav-item" data-view="cuotas" onclick="irA('cuotas')">💼 Préstamos a cuotas</button>
+      <button class="nav-item" data-view="reditos" onclick="irA('reditos')">💼 Préstamos a réditos</button>
+      <button class="nav-item" data-view="pagos" onclick="irA('pagos')">💲 Pagos</button>
+      <button class="nav-item" data-view="zonas" onclick="irA('zonas')">📍 Zonas</button>
+      <button class="nav-item" data-view="seguimientos" onclick="irA('seguimientos')">🔍 Seguimientos</button>
+      <button class="nav-item" data-view="faltantes" onclick="irA('faltantes')">⚠️ Cobros faltantes</button>
+      <button class="nav-item" onclick="cerrarSesion()">✖ Cerrar Sesión</button>
+    </nav>
+
+    <main>
+      <div class="page-title">
+        <span id="pageTitle">Flujo de hoy</span>
+        <span class="balance-pill" id="topBalance">BALANCE RD$0</span>
+      </div>
+
+      <!-- VISTA INICIO -->
+      <section id="view-inicio">
+        <div class="card">
+          <div style="text-align:center;color:#666;font-size:13px;" id="fechaReloj"></div>
+          <div class="metrics">
+            <div><div class="m-label">CUOTAS</div><div class="m-val" id="mCuotas">RD$0</div></div>
+            <div><div class="m-label">MORA</div><div class="m-val" id="mMora">RD$0</div></div>
+            <div><div class="m-label">GASTOS</div><div class="m-val" id="mGastos">RD$0</div></div>
+            <div><div class="m-label">INGRESOS</div><div class="m-val" id="mIngresos">RD$0</div></div>
+          </div>
+          <div style="text-align:center;margin:10px 0;">
+            <div class="m-label">MONTO PRESTADO (ACTIVO)</div>
+            <div class="m-val" id="mPrestado">RD$0</div>
+          </div>
+          <div style="text-align:center;font-size:20px;font-weight:700;margin:10px 0;" id="mBalance">BALANCE: RD$0</div>
+          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+            <button class="btn-green" onclick="imprimirFlujo()">🖨 Imprimir</button>
+            <button class="btn-sec" onclick="registrarMov('gasto')">- Gasto</button>
+            <button class="btn-sec" onclick="registrarMov('ingreso')">+ Ingreso</button>
+          </div>
+        </div>
+
+        <button class="card" style="width:100%;font-weight:700;color:#c62828;cursor:pointer;" onclick="irA('faltantes')">
+          ▲ VER ALERTAS / COBROS FALTANTES (<span id="alertCount">0</span>)
+        </button>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-weight:400;color:#555;">🧮 Calculadora rápida</h3>
+          <div class="grid-2">
+            <div><label>Monto (RD$)</label><input type="number" id="cMonto" value="5000" oninput="calcRapida()"></div>
+            <div><label>Interés (%)</label><input type="number" id="cInt" value="20" oninput="calcRapida()"></div>
+            <div>
+              <label>Modalidad</label>
+              <select id="cTipo" onchange="calcRapida()">
+                <option value="diario">Diario</option>
+                <option value="semanal">Semanal</option>
+                <option value="quincenal">Quincenal</option>
+                <option value="mensual">Mensual</option>
+              </select>
+            </div>
+            <div><label>Plazo (cuotas)</label><input type="number" id="cPlazo" value="5" min="1" oninput="calcRapida()"></div>
+          </div>
+          <div id="cRes" style="margin-top:10px;padding:10px;background:#f4f7fa;border-radius:4px;font-size:14px;"></div>
+        </div>
+      </section>
+
+      <!-- VISTA CLIENTES -->
+      <section id="view-clientes" style="display:none;">
+        <div class="card">
+          <button class="btn-blue" style="margin-bottom:10px;" onclick="abrirCrearCliente()">+ Nuevo Cliente</button>
+          <div id="listaClientes"></div>
+        </div>
+      </section>
+
+      <!-- VISTA PRÉSTAMOS A CUOTAS -->
+      <section id="view-cuotas" style="display:none;">
+        <div class="card">
+          <button class="btn-blue" style="margin-bottom:10px;" onclick="abrirCrearPrestamo('cuotas')">+ Nuevo Préstamo a cuotas</button>
+          <div id="listaCuotas"></div>
+        </div>
+      </section>
+
+      <!-- VISTA PRÉSTAMOS A RÉDITOS -->
+      <section id="view-reditos" style="display:none;">
+        <div class="card">
+          <button class="btn-blue" style="margin-bottom:10px;" onclick="abrirCrearPrestamo('reditos')">+ Nuevo Préstamo a réditos</button>
+          <div id="listaReditos"></div>
+        </div>
+      </section>
+
+      <!-- VISTA PAGOS PENDIENTES -->
+      <section id="view-pagos" style="display:none;">
+        <div class="card">
+          <div class="filter-row">
+            <button class="f-btn active" onclick="setFiltro('todos', this)">Todos</button>
+            <button class="f-btn" onclick="setFiltro('diario', this)">Diario</button>
+            <button class="f-btn" onclick="setFiltro('semanal', this)">Semanal</button>
+            <button class="f-btn" onclick="setFiltro('quincenal', this)">Quincenal</button>
+            <button class="f-btn" onclick="setFiltro('mensual', this)">Mensual</button>
+          </div>
+          <input class="search-input" id="searchPagos" placeholder="Buscar cliente o cédula..." oninput="render()" />
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha Pago</th>
+                  <th>Cliente</th>
+                  <th>Monto</th>
+                  <th>Abonó</th>
+                  <th>Mora Auto</th>
+                  <th>Pago rápido</th>
+                </tr>
+              </thead>
+              <tbody id="tablaPagos"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA ZONAS -->
+      <section id="view-zonas" style="display:none;">
+        <div class="card">
+          <div class="grid-2" style="align-items:end;">
+            <div><label>Nombre de zona</label><input id="inpZona" placeholder="Ej. Barahona Centro" /></div>
+            <div><button class="btn-blue" onclick="agregarZona()">+ Agregar zona</button></div>
+          </div>
+          <div id="listaZonas" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- VISTA SEGUIMIENTOS -->
+      <section id="view-seguimientos" style="display:none;">
+        <div class="card">
+          <label>Cliente</label>
+          <input id="segCliente" placeholder="Nombre del cliente" />
+          <label>Nota de seguimiento</label>
+          <textarea id="segNota" rows="2" placeholder="Ej. Prometió pagar el viernes"></textarea>
+          <button class="btn-blue" style="margin-top:8px;" onclick="agregarSeguimiento()">Guardar seguimiento</button>
+          <div id="listaSeguimientos" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- VISTA COBROS FALTANTES -->
+      <section id="view-faltantes" style="display:none;">
+        <div class="card">
+          <p style="font-size:13px;color:#555;margin-top:0;">Clientes con fecha de pago vencida. La mora se calcula automáticamente cada día.</p>
+          <div id="listaFaltantes"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL CLIENTE (TODOS LOS CAMPOS DE TU FOTO) -->
+  <div class="modal-bg" id="modalCliente">
+    <div class="modal">
+      <h3>Crear Cliente</h3>
+      <label>Nombre completo</label><input id="clNombre" />
+      <label>Correo</label><input id="clCorreo" type="email" />
+      <div class="grid-2">
+        <div><label>Cédula/Pasaporte/DNI</label><input id="clCedula" placeholder="001-0000000-0" /></div>
+        <div><label>Teléfono</label><input id="clTel" /></div>
+        <div><label>Celular</label><input id="clCel" /></div>
+        <div><label>WhatsApp</label><input id="clWa" /></div>
+        <div><label>Zona</label><input id="clZona" list="zonasList" /></div>
+        <div><label>Negocio/Alias</label><input id="clNegocio" /></div>
+        <div><label>Vivienda</label><input id="clVivienda" placeholder="Propia/Alquilada" /></div>
+        <div>
+          <label>Estado civil</label>
+          <select id="clCivil">
+            <option>Soltero</option><option>Casado</option><option>Unión libre</option>
+          </select>
+        </div>
+        <div>
+          <label>Sexo</label>
+          <select id="clSexo"><option>Masculino</option><option>Femenino</option></select>
+        </div>
+        <div><label>Fecha nacimiento</label><input id="clNac" type="date" /></div>
+        <div><label>Supervisor</label><input id="clSup" /></div>
+        <div><label>Lugar de trabajo</label><input id="clTrabajo" /></div>
+      </div>
+      <datalist id="zonasList"></datalist>
+      <div class="modal-foot">
+        <button class="btn-sec" onclick="cerrarModal('modalCliente')">Cancelar</button>
+        <button class="btn-blue" onclick="guardarCliente()">Guardar Cliente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRÉSTAMO -->
+  <div class="modal-bg" id="modalPrestamo">
+    <div class="modal">
+      <h3 id="tituloModalPrestamo">Crear Préstamo</h3>
+      <input type="hidden" id="prCategoria" value="cuotas" />
+      <label>Cliente</label>
+      <input id="prCliente" list="clientesList" oninput="autocompletarCedula()" />
+      <datalist id="clientesList"></datalist>
+      <div class="grid-2">
+        <div><label>Cédula</label><input id="prCedula" /></div>
+        <div><label>Fecha préstamo</label><input id="prFecha" type="date" /></div>
+        <div><label>Monto (RD$)</label><input id="prMonto" type="number" value="5000" /></div>
+        <div><label>Interés (%)</label><input id="prInt" type="number" value="20" /></div>
+        <div>
+          <label>Modalidad</label>
+          <select id="prTipo">
+            <option value="diario">Diario</option>
+            <option value="semanal">Semanal</option>
+            <option value="quincenal">Quincenal</option>
+            <option value="mensual">Mensual</option>
+          </select>
+        </div>
+        <div><label>Cuotas / Plazo</label><input id="prPlazo" type="number" value="5" min="1" /></div>
+      </div>
+      <label>Próxima fecha de pago (para mora automática)</label>
+      <input id="prFechaPago" type="date" />
+      <div class="modal-foot">
+        <button class="btn-sec" onclick="cerrarModal('modalPrestamo')">Cancelar</button>
+        <button class="btn-blue" onclick="guardarPrestamo()">Registrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL COBRO -->
+  <div class="modal-bg" id="modalCobro">
+    <div class="modal">
+      <h3 style="color:var(--green);">Registrar Cobro</h3>
+      <p id="cobInfo" style="font-size:13px;color:#555;margin:0 0 8px;"></p>
+      <label>Abono a cuota/capital (RD$)</label><input id="cobMonto" type="number" min="0" />
+      <label>Cobro de mora (RD$)</label><input id="cobMora" type="number" min="0" />
+      <div class="modal-foot">
+        <button class="btn-sec" onclick="cerrarModal('modalCobro')">Cancelar</button>
+        <button class="btn-green" onclick="confirmarCobro()">Cobrar e imprimir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ANULAR -->
+  <div class="modal-bg" id="modalAnular">
+    <div class="modal">
+      <h3 style="color:var(--danger);">Anular préstamo</h3>
+      <p id="anuInfo" style="font-size:13px;color:#555;margin:0 0 8px;"></p>
+      <label>Motivo (obligatorio)</label><textarea id="anuMotivo" rows="2"></textarea>
+      <label>PIN de administrador</label><input id="anuPin" type="password" placeholder="1234" />
+      <div class="modal-foot">
+        <button class="btn-sec" onclick="cerrarModal('modalAnular')">Cancelar</button>
+        <button class="btn-red" onclick="confirmarAnular()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIG -->
+  <div class="modal-bg" id="modalConfig">
+    <div class="modal">
+      <h3>Configuración</h3>
+      <label>Clave / PIN de administrador</label><input id="cfgPin" />
+      <label>% de mora automática por día de atraso</label><input id="cfgMora" type="number" step="0.5" min="0" />
+      <div class="modal-foot">
+        <button class="btn-sec" onclick="cerrarModal('modalConfig')">Cancelar</button>
+        <button class="btn-blue" onclick="guardarConfig()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="printTicket"></div>
+
+  <script>
+    const KEY = 'johnny_moneyflow_completo_v1';
+    let filtroActual = 'todos';
+    let prestamoSel = null;
+
+    let db = JSON.parse(localStorage.getItem(KEY)) || {
+      user: 'johnny',
+      pin: '1234',
+      moraDiariaPct: 5,
+      flujo: { cuotas: 0, mora: 0, gastos: 0, ingresos: 0 },
+      clientes: [],
+      prestamos: [],
+      zonas: ['Centro'],
+      seguimientos: []
+    };
+
+    const fmt = (n) => 'RD$' + Number(n || 0).toLocaleString('es-DO', { maximumFractionDigits: 0 });
+    const hoyISO = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    };
+
+    function guardar() {
+      localStorage.setItem(KEY, JSON.stringify(db));
+      render();
+    }
+
+    // CALCULO DE MORA AUTOMATICA SOLA
+    function calcularMoraAuto(p) {
+      if (p.estado !== 'ACTIVO' || !p.fechaPago) return { dias: 0, montoMora: 0 };
+      const hoy = new Date(hoyISO() + 'T00:00:00');
+      const vence = new Date(p.fechaPago + 'T00:00:00');
+      const diffMs = hoy - vence;
+      const dias = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      if (dias <= 0) return { dias: 0, montoMora: 0 };
+      const base = Math.max(0, p.cuota || p.monto);
+      const calc = Math.round(base * (Number(db.moraDiariaPct || 0) / 100) * dias);
+      const pendienteMora = Math.max(0, calc - (p.moraCobrada || 0));
+      return { dias, montoMora: pendienteMora };
+    }
+
+    function iniciarSesion() {
+      const u = document.getElementById('loginUser').value.trim().toLowerCase();
+      const p = document.getElementById('loginPass').value.trim();
+      if (u === db.user && p === db.pin) {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('appScreen').style.display = 'block';
+        render();
+        calcRapida();
+      } else {
+        alert('Usuario o clave incorrectos. (Demo: johnny / 1234)');
+      }
+    }
+    function cerrarSesion() {
+      document.getElementById('appScreen').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('loginPass').value = '';
+    }
+
+    function toggleDrawer() { document.getElementById('drawer').classList.toggle('open'); }
+    function abrirModal(id) { document.getElementById(id).classList.add('open'); }
+    function cerrarModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function irA(vista) {
+      document.querySelectorAll('main > section').forEach(s => s.style.display = 'none');
+      document.getElementById('view-' + vista).style.display = 'block';
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === vista));
+      const titulos = {
+        inicio: 'Flujo de hoy', clientes: 'Clientes', cuotas: 'Préstamos a cuotas',
+        reditos: 'Préstamos a réditos', pagos: 'Pagos pendientes', zonas: 'Zonas',
+        seguimientos: 'Seguimientos', faltantes: 'Cobros faltantes'
+      };
+      document.getElementById('pageTitle').textContent = titulos[vista] || 'Inicio';
+      document.getElementById('drawer').classList.remove('open');
+      render();
+    }
+
+    function abrirConfig() {
+      document.getElementById('cfgPin').value = db.pin;
+      document.getElementById('cfgMora').value = db.moraDiariaPct;
+      abrirModal('modalConfig');
+    }
+    function guardarConfig() {
+      db.pin = document.getElementById('cfgPin').value.trim() || '1234';
+      db.moraDiariaPct = Number(document.getElementById('cfgMora').value || 0);
+      cerrarModal('modalConfig');
+      guardar();
+    }
+
+    function abrirCrearCliente() {
+      document.getElementById('zonasList').innerHTML = db.zonas.map(z => `<option value="${z}">`).join('');
+      abrirModal('modalCliente');
+    }
+    function guardarCliente() {
+      const nombre = document.getElementById('clNombre').value.trim();
+      if (!nombre) return alert('Escribe el nombre completo.');
+      db.clientes.unshift({
+        id: 'CL-' + Date.now().toString().slice(-5),
+        nombre,
+        correo: document.getElementById('clCorreo').value.trim(),
+        cedula: document.getElementById('clCedula').value.trim(),
+        tel: document.getElementById('clTel').value.trim(),
+        cel: document.getElementById('clCel').value.trim(),
+        wa: document.getElementById('clWa').value.trim(),
+        zona: document.getElementById('clZona').value.trim(),
+        negocio: document.getElementById('clNegocio').value.trim(),
+        vivienda: document.getElementById('clVivienda').value.trim(),
+        civil: document.getElementById('clCivil').value,
+        sexo: document.getElementById('clSexo').value,
+        nac: document.getElementById('clNac').value,
+        sup: document.getElementById('clSup').value.trim(),
+        trabajo: document.getElementById('clTrabajo').value.trim()
+      });
+      cerrarModal('modalCliente');
+      guardar();
+    }
+
+    function abrirCrearPrestamo(categoria) {
+      document.getElementById('prCategoria').value = categoria;
+      document.getElementById('tituloModalPrestamo').textContent = categoria === 'reditos' ? 'Nuevo Préstamo a Réditos' : 'Nuevo Préstamo a Cuotas';
+      document.getElementById('clientesList').innerHTML = db.clientes.map(c => `<option value="${c.nombre}">`).join('');
+      document.getElementById('prFecha').value = hoyISO();
+      document.getElementById('prFechaPago').value = hoyISO();
+      abrirModal('modalPrestamo');
+    }
+    function autocompletarCedula() {
+      const n = document.getElementById('prCliente').value.trim().toLowerCase();
+      const c = db.clientes.find(x => x.nombre.toLowerCase() === n);
+      if (c && c.cedula) document.getElementById('prCedula').value = c.cedula;
+    }
+    function guardarPrestamo() {
+      const cliente = document.getElementById('prCliente').value.trim();
+      const monto = Number(document.getElementById('prMonto').value || 0);
+      const intPct = Number(document.getElementById('prInt').value || 0);
+      const plazo = Math.max(1, Number(document.getElementById('prPlazo').value || 1));
+      const categoria = document.getElementById('prCategoria').value;
+      if (!cliente || monto <= 0) return alert('Completa cliente y monto.');
+
+      const totalPagar = categoria === 'reditos' ? monto + Math.round(monto * (intPct / 100)) : Math.round(monto + (monto * (intPct / 100)));
+      const cuota = categoria === 'reditos' ? Math.round(monto * (intPct / 100)) : Math.round(totalPagar / plazo);
+
+      db.prestamos.unshift({
+        id: 'PR-' + Date.now().toString().slice(-5),
+        categoria, cliente,
+        cedula: document.getElementById('prCedula').value.trim(),
+        fecha: document.getElementById('prFecha').value || hoyISO(),
+        fechaPago: document.getElementById('prFechaPago').value || hoyISO(),
+        tipo: document.getElementById('prTipo').value,
+        monto, intPct, plazo, cuota, totalPagar,
+        cobrado: 0, moraCobrada: 0, estado: 'ACTIVO', motivoAnulacion: ''
+      });
+      cerrarModal('modalPrestamo');
+      guardar();
+    }
+
+    function abrirCobro(id) {
+      const p = db.prestamos.find(x => x.id === id);
+      if (!p) return;
+      const m = calcularMoraAuto(p);
+      prestamoSel = id;
+      document.getElementById('cobInfo').textContent = `${p.cliente} · Resta: ${fmt(p.totalPagar - p.cobrado)} · Días atraso: ${m.dias}`;
+      document.getElementById('cobMonto').value = Math.min(p.cuota, Math.max(0, p.totalPagar - p.cobrado));
+      document.getElementById('cobMora').value = m.montoMora;
+      abrirModal('modalCobro');
+    }
+    function confirmarCobro() {
+      const p = db.prestamos.find(x => x.id === prestamoSel);
+      if (!p) return;
+      const abono = Number(document.getElementById('cobMonto').value || 0);
+      const mora = Number(document.getElementById('cobMora').value || 0);
+      p.cobrado += abono;
+      p.moraCobrada += mora;
+      db.flujo.cuotas += abono;
+      db.flujo.mora += mora;
+      if (p.cobrado >= p.totalPagar) p.estado = 'SALDADO';
+      cerrarModal('modalCobro');
+      guardar();
+      imprimirRecibo(p, abono, mora);
+    }
+
+    function abrirAnular(id) {
+      const p = db.prestamos.find(x => x.id === id);
+      if (!p) return;
+      prestamoSel = id;
+      document.getElementById('anuInfo').textContent = `${p.id} · ${p.cliente} · ${fmt(p.monto)}`;
+      document.getElementById('anuMotivo').value = '';
+      document.getElementById('anuPin').value = '';
+      abrirModal('modalAnular');
+    }
+    function confirmarAnular() {
+      const mot = document.getElementById('anuMotivo').value.trim();
+      const pin = document.getElementById('anuPin').value.trim();
+      if (mot.length < 3 || pin !== db.pin) return alert('Motivo obligatorio o PIN incorrecto.');
+      const p = db.prestamos.find(x => x.id === prestamoSel);
+      if (p) {
+        db.flujo.cuotas = Math.max(0, db.flujo.cuotas - p.cobrado);
+        db.flujo.mora = Math.max(0, db.flujo.mora - p.moraCobrada);
+        p.estado = 'ANULADO';
+        p.motivoAnulacion = mot;
+      }
+      cerrarModal('modalAnular');
+      guardar();
+    }
+
+    function registrarMov(tipo) {
+      const v = Number(prompt(`Monto en RD$ para ${tipo}:`));
+      if (v > 0) {
+        db.flujo[tipo === 'gasto' ? 'gastos' : 'ingresos'] += v;
+        guardar();
+      }
+    }
+    function setFiltro(f, btn) {
+      filtroActual = f;
+      document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+    function agregarZona() {
+      const z = document.getElementById('inpZona').value.trim();
+      if (z) { db.zonas.push(z); document.getElementById('inpZona').value = ''; guardar(); }
+    }
+    function agregarSeguimiento() {
+      const cli = document.getElementById('segCliente').value.trim();
+      const nota = document.getElementById('segNota').value.trim();
+      if (cli && nota) {
+        db.seguimientos.unshift({ cli, nota, fecha: new Date().toLocaleString('es-DO') });
+        document.getElementById('segCliente').value = '';
+        document.getElementById('segNota').value = '';
+        guardar();
+      }
+    }
+
+    function calcRapida() {
+      const m = Number(document.getElementById('cMonto').value || 0);
+      const i = Number(document.getElementById('cInt').value || 0) / 100;
+      const p = Math.max(1, Number(document.getElementById('cPlazo').value || 1));
+      const total = Math.round(m + (m * i));
+      document.getElementById('cRes').innerHTML = `<strong>Cuota:</strong> ${fmt(total / p)} · <strong>Total:</strong> ${fmt(total)}`;
+    }
+
+    function imprimirFlujo() {
+      const bal = db.flujo.cuotas + db.flujo.mora + db.flujo.ingresos - db.flujo.gastos;
+      document.getElementById('printTicket').innerHTML = `
+        <div class="t-c"><strong>JOHNNY</strong><br>La solucion del dinero<br>${new Date().toLocaleString('es-DO')}</div>
+        <div class="t-l"></div>
+        <div class="t-r"><span>Cuotas:</span><span>${fmt(db.flujo.cuotas)}</span></div>
+        <div class="t-r"><span>Mora:</span><span>${fmt(db.flujo.mora)}</span></div>
+        <div class="t-r"><span>Gastos:</span><span>${fmt(db.flujo.gastos)}</span></div>
+        <div class="t-r"><span>Ingresos:</span><span>${fmt(db.flujo.ingresos)}</span></div>
+        <div class="t-l"></div>
+        <div class="t-r"><strong>BALANCE:</strong><strong>${fmt(bal)}</strong></div>`;
+      window.print();
+    }
+
+    function imprimirRecibo(p, abono, mora) {
+      document.getElementById('printTicket').innerHTML = `
+        <div class="t-c"><strong>JOHNNY</strong><br>La solucion del dinero<br>${new Date().toLocaleString('es-DO')}</div>
+        <div class="t-l"></div>
+        <div>Cliente: ${p.cliente}</div>
+        ${p.cedula ? `<div>Cedula: ${p.cedula}</div>` : ''}
+        <div class="t-r"><span>Abono:</span><span>${fmt(abono)}</span></div>
+        <div class="t-r"><span>Mora:</span><span>${fmt(mora)}</span></div>
+        <div class="t-r"><strong>Restante:</strong><strong>${fmt(Math.max(0, p.totalPagar - p.cobrado))}</strong></div>`;
+      window.print();
+    }
+
+    function renderPrestamoCard(p) {
+      const m = calcularMoraAuto(p);
+      return `<div class="item-card">
+        <strong>${p.cliente}</strong> · ${fmt(p.monto)} (${p.estado})<br>
+        <small>Fecha: ${p.fecha} · Pago: ${p.fechaPago} · ${p.tipo.toUpperCase()} · Cuota: ${fmt(p.cuota)}</small><br>
+        <small>Pagado: ${fmt(p.cobrado)} · Resta: <strong>${fmt(Math.max(0, p.totalPagar - p.cobrado))}</strong></small>
+        ${m.montoMora > 0 ? `<span class="late-tag">Atraso: ${m.dias} días · Mora auto: ${fmt(m.montoMora)}</span>` : ''}
+        ${p.motivoAnulacion ? `<div style="color:#c62828;font-size:12px;">Anulado: ${p.motivoAnulacion}</div>` : ''}
+        <div style="margin-top:8px;display:flex;gap:6px;">
+          ${p.estado === 'ACTIVO' ? `<button class="btn-green" onclick="abrirCobro('${p.id}')">Cobro</button>` : ''}
+          ${p.estado !== 'ANULADO' ? `<button class="btn-red" onclick="abrirAnular('${p.id}')">Anular</button>` : ''}
+        </div>
+      </div>`;
+    }
+
+    function render() {
+      const bal = db.flujo.cuotas + db.flujo.mora + db.flujo.ingresos - db.flujo.gastos;
+      const activoMonto = db.prestamos.filter(p => p.estado === 'ACTIVO').reduce((a, b) => a + b.monto, 0);
+      document.getElementById('moraPctDisplay').textContent = db.moraDiariaPct + '%';
+      document.getElementById('topBalance').textContent = 'BALANCE ' + fmt(bal);
+      document.getElementById('mCuotas').textContent = fmt(db.flujo.cuotas);
+      document.getElementById('mMora').textContent = fmt(db.flujo.mora);
+      document.getElementById('mGastos').textContent = fmt(db.flujo.gastos);
+      document.getElementById('mIngresos').textContent = fmt(db.flujo.ingresos);
+      document.getElementById('mPrestado').textContent = fmt(activoMonto);
+      document.getElementById('mBalance').textContent = 'BALANCE: ' + fmt(bal);
+
+      document.getElementById('listaClientes').innerHTML = db.clientes.map(c =>
+        `<div class="item-card"><strong>${c.nombre}</strong><br><small>Cédula: ${c.cedula || 'N/A'} · Cel: ${c.cel || c.tel || 'N/A'} · Zona: ${c.zona || 'N/A'}</small></div>`
+      ).join('') || '<p style="color:#777;">Sin clientes aún.</p>';
+
+      document.getElementById('listaCuotas').innerHTML = db.prestamos.filter(p => p.categoria === 'cuotas').map(renderPrestamoCard).join('') || '<p style="color:#777;">Sin préstamos a cuotas.</p>';
+      document.getElementById('listaReditos').innerHTML = db.prestamos.filter(p => p.categoria === 'reditos').map(renderPrestamoCard).join('') || '<p style="color:#777;">Sin préstamos a réditos.</p>';
+
+      const q = (document.getElementById('searchPagos').value || '').toLowerCase();
+      const pendientes = db.prestamos.filter(p => p.estado === 'ACTIVO' && (filtroActual === 'todos' || p.tipo === filtroActual) && ((p.cliente + p.cedula).toLowerCase().includes(q)));
+      document.getElementById('tablaPagos').innerHTML = pendientes.map(p => {
+        const m = calcularMoraAuto(p);
+        return `<tr>
+          <td>${p.fechaPago}</td>
+          <td><strong>${p.cliente}</strong></td>
+          <td>${fmt(p.totalPagar)}</td>
+          <td>${fmt(p.cobrado)}</td>
+          <td style="color:${m.montoMora ? '#c62828' : '#666'};font-weight:700;">${fmt(m.montoMora)}</td>
+          <td><button class="btn-green" onclick="abrirCobro('${p.id}')">Cobro</button></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center;color:#777;">No hay pagos pendientes</td></tr>';
+
+      const faltantes = db.prestamos.filter(p => p.estado === 'ACTIVO' && calcularMoraAuto(p).dias > 0);
+      document.getElementById('alertCount').textContent = faltantes.length;
+      document.getElementById('listaFaltantes').innerHTML = faltantes.map(renderPrestamoCard).join('') || '<p style="color:#2e7d32;">¡Excelente! No hay cobros vencidos hoy.</p>';
+
+      document.getElementById('listaZonas').innerHTML = db.zonas.map(z => `<div class="item-card">📍 ${z}</div>`).join('');
+      document.getElementById('listaSeguimientos').innerHTML = db.seguimientos.map(s => `<div class="item-card"><strong>${s.cli}</strong> · <small>${s.fecha}</small><br>${s.nota}</div>`).join('');
+    }
+
+    setInterval(() => {
+      document.getElementById('fechaReloj').textContent = new Date().toLocaleString('es-DO');
+    }, 1000);
+  </script>
+</body>
+</html>
